@@ -78,6 +78,8 @@ Omit empty fields, arrays, and objects.
 
 Do not invent unsupported facts.
 
+Each frame's discovered field must contain only facts directly established by that frame and its roles. Do not place scene-wide summaries, other characters' states, or unrelated object descriptions under a frame.
+
 
 FRAME SCOPE
 
