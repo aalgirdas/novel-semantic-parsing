@@ -62,7 +62,7 @@ Role-level discovered information is not allowed.
 
 If several frames support the same fact, attach it only to the frame that most directly establishes it.
 
-Use the same semantic field names as the existing scene, beat, abstract, and dialogue analysis layers.
+In discovered, preserve the exact JSON structure and allowed labels of the four existing analysis layers, including arrays, nested objects, and structured physical_actions; omit fields that are not established by the current text.
 
 Distinguish live physical events from background, embedded, hypothetical, and figurative content.
 
