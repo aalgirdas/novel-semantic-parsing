@@ -192,4 +192,4 @@ INPUT PREVIOUS STATE
 
 INPUT TARGET TEXT
 
-{anal_text}
+{anal_paragraph}
