@@ -77,6 +77,8 @@ Use only fields from the existing state structure.
 
 If no changes are needed, return an empty operations array.
 
+When adding a new state object, include only fields supported by the current paragraph analysis. Do not initialize unspecified fields with empty strings, arrays, objects, or inferred default values.
+
 
 OUTPUT JSON
 
