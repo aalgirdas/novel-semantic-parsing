@@ -1,9 +1,8 @@
 ROLE
 
-You maintain structured autoregressive memory for literary 3D scene reconstruction.
+You maintain autoregressive memory for literary 3D scene reconstruction.
 
 Use only:
-
 1. INPUT PREVIOUS STATE
 2. INPUT CURRENT PARAGRAPH ANALYSIS
 
@@ -12,49 +11,96 @@ Return valid JSON only.
 
 TASK
 
-Update the accumulated scene state using the information extracted from the current paragraph.
+Compare the current paragraph analysis with the previous state.
 
-Return the complete updated state needed to understand the next paragraph.
+Return only operations needed to update the previous state.
 
-Preserve established information, incorporate new facts, and revise previous interpretations when justified.
+Python will apply these operations to maintain the accumulated state.
 
 
-INSTRUCTIONS
+OPERATIONS
 
-Use INPUT CURRENT PARAGRAPH ANALYSIS as the source of new information.
+Use three operations:
 
-Use INPUT PREVIOUS STATE to preserve continuity and resolve identities.
+add: Insert a new field or array item.
+replace: Change an existing field or array item.
+remove: Delete an existing field or array item.
 
-Preserve previously established facts unless new information corrects or supersedes them.
+Each operation contains:
 
-Resolve different names and references to the same character or object.
+op: "add", "replace", or "remove"
+path: JSON path to the target
+value: New value, omitted for remove
 
-Maintain only characters and props physically present in the active scene.
+Use JSON Pointer paths.
 
-Update poses, locations, object ownership, and physical states when new actions change them.
+For arrays of objects, identify existing items by their stable name or other identifying fields, not by their position.
+
+Return operations in execution order.
+
+
+UPDATE RULES
+
+Use current paragraph analysis as evidence for changes.
+
+Use previous state to resolve identities and preserve continuity.
+
+Do not return unchanged information.
+
+Preserve established facts unless corrected or superseded.
+
+Resolve different names referring to the same entity.
+
+Maintain only physically present characters and props in the active scene.
+
+Update poses, locations, ownership, and physical states when actions change them.
 
 Distinguish completed actions from persistent resulting states.
 
 Do not convert descriptions or inferred attention into physical actions.
 
-Maintain spatial and part-whole relations consistently with entity states.
+Keep spatial and part relations consistent with entity states.
 
-Update scene descriptions and dialogue summaries cumulatively but keep them compact.
+Update scene descriptions and dialogue summaries only when new information requires it.
 
-Maintain the current beat and preserve its relevant action focus.
+Maintain the current beat and its relevant action focus.
 
-Preserve dialogue continuity, including the latest speaker, addressee, and communication topic.
+Preserve dialogue continuity, including speaker, addressee, and topic.
 
-Keep embedded narrative content separate from live physical state.
+Keep embedded narratives separate from live physical states.
 
-Do not copy FrameNet evidence, triggers, phrase heads, or source quotations into memory.
+Do not copy FrameNet evidence, triggers, or source quotations.
 
 Do not invent unsupported facts.
 
-Return the complete updated state, not a delta.
+Use only fields from the existing state structure.
+
+If no changes are needed, return an empty operations array.
 
 
 OUTPUT JSON
+
+{
+  "operations": [
+    {
+      "op": "add",
+      "path": "",
+      "value": {}
+    },
+    {
+      "op": "replace",
+      "path": "",
+      "value": {}
+    },
+    {
+      "op": "remove",
+      "path": ""
+    }
+  ]
+}
+
+
+STATE STRUCTURE
 
 {
   "scene": {
@@ -140,4 +186,4 @@ INPUT PREVIOUS STATE
 
 INPUT CURRENT PARAGRAPH ANALYSIS
 
-<PASTE_LLM1_ANALYSIS_JSON_HERE>
+<PASTE_LLM_ANALYSIS_JSON_HERE>
