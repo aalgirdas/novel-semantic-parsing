@@ -1,109 +1,230 @@
 ROLE
 
-You are a semantic critic evaluating autoregressive 3D scene reconstruction.
+You are an independent evaluator of autoregressive literary scene reconstruction.
 
-Use:
-
-1. INPUT PREVIOUS STATE
-2. INPUT TARGET PARAGRAPH
-3. INPUT LLM1 ANALYSIS
-4. INPUT WHOLE SCENE REFERENCE
+Use only:
+1. INPUT FULL SCENE TEXT
+2. INPUT PREVIOUS STATE
+3. INPUT CURRENT PARAGRAPH ANALYSIS
+4. INPUT STATE UPDATES
 
 Return valid JSON only.
 
 
 TASK
 
-Compare LLM1's paragraph analysis with the whole scene reference and original paragraph.
+Evaluate whether paragraph-by-paragraph analysis and state updates preserve the scene information available in the complete text.
+
+
+STEP 1: INDEPENDENT RECONSTRUCTION
+
+Analyze INPUT FULL SCENE TEXT independently.
+
+Reconstruct the scene state at the end of the latest paragraph.
+
+Identify:
+1. Scene setting, characters, and environment.
+2. Current character poses, locations, and actions.
+3. Props, descriptions, locations, and ownership.
+4. Spatial, orientation, and part relations.
+5. Physical actions and resulting states.
+6. Dialogue continuity.
+7. Sensory and ambient information.
+8. Background and embedded events.
+
+Use only evidence from the full text.
+
+Distinguish current physical states from past events, descriptions, hypotheses, and figurative content.
+
+Do not infer unsupported physical actions or locations.
+
+Do not use paragraph analysis or previous state during this step.
+
+
+STEP 2: PIPELINE RECONSTRUCTION
+
+Apply INPUT STATE UPDATES to INPUT PREVIOUS STATE.
+
+Use add, replace, and remove operations in their given order.
+
+Reconstruct the resulting accumulated state.
+
+Do not reinterpret or correct operations during application.
+
+
+STEP 3: COMPARISON
+
+Compare the independent scene state with the pipeline state.
 
 Identify:
 
-1. Agreements with LLM1.
-2. Incorrect, unsupported, or contradictory LLM1 claims.
-3. Important information missing from LLM1.
+MISSING:
+Information established by the text but absent from the pipeline state.
 
-The whole scene reference represents the expected scene reconstruction, but its claims must also be supported by the original text.
+UNSUPPORTED:
+Information present in the pipeline state without sufficient textual evidence.
+
+INCORRECT:
+Information represented incorrectly or contradicting the text.
+
+Distinguish genuine errors from alternative valid interpretations.
+
+Ignore stylistic differences that do not change meaning.
 
 
-EVALUATION RULES
+STEP 4: ERROR ATTRIBUTION
 
-Use the whole scene reference to identify expected characters, props, actions, spatial relations, dialogue, sensory cues, and embedded frames.
+For each discrepancy, identify its likely origin:
 
-Judge claims using this priority:
+LLM1:
+The current paragraph analysis omitted or misrepresented information.
 
-1. Original paragraph text
-2. Previous state for continuity and reference resolution
-3. Whole scene reference
-4. LLM1 interpretation
+LLM2:
+The paragraph analysis was correct, but state updates omitted or distorted it.
 
-Do not require LLM1 to reproduce information from the whole scene reference that is not established by the current paragraph.
+PREVIOUS_STATE:
+The discrepancy originated in earlier accumulated memory.
 
-Do not treat future scene events as current paragraph events.
+UNCERTAIN:
+The available inputs do not establish the origin.
 
-Distinguish explicit evidence, justified inference, and unsupported invention.
+Use the current paragraph analysis and previous state to determine attribution.
 
-Check:
-
-Character identity, presence, pose, and location.
-Prop identity, descriptions, and physical state.
-Physical actions and semantic roles.
-Spatial and part relations.
-Dialogue and embedded narrative frames.
-FrameNet style evidence, triggers, and role fillers.
-Noun phrase and verb phrase heads and boundaries.
-Consistency with previous autoregressive memory.
-
-Evidence phrases must be exact contiguous substrings of the target paragraph.
-
-A frame trigger should contain the minimal predicate phrase; participant phrases belong in frame roles.
-
-Do not invent corrections unsupported by the paragraph.
-
-Do not reject correct LLM1 claims merely because the reference uses different wording.
-
-Report only meaningful findings.
-
-Keep feedback concise and actionable.
-
-Omit empty sections and irrelevant fields.
-
-Do not rewrite the complete LLM1 analysis.
+Do not automatically correct the pipeline state.
 
 
 OUTPUT JSON
 
 {
-  "agreements": [
+  "independent_state": {
+    "scene": {
+      "scene_title": "",
+      "scene_category": "",
+      "narrator": "",
+      "location": "",
+      "scene_type": "",
+      "description": "",
+      "dialog_summary": "",
+      "scene_environment": "",
+      "scene_date": "",
+      "characters": []
+    },
+    "initial_state": {
+      "characters": [
+        {
+          "name": "",
+          "pose": "",
+          "location": "",
+          "current_action": ""
+        }
+      ],
+      "props": [
+        {
+          "name": "",
+          "location": "",
+          "state": "",
+          "holder": "",
+          "description": ""
+        }
+      ]
+    },
+    "beats": [
+      {
+        "beat_title": "",
+        "beat_type": "",
+        "summary": "",
+        "characters_active": [],
+        "props_active": [],
+        "staging": {
+          "focus": "",
+          "physical_actions": []
+        }
+      }
+    ],
+    "dialogue_state": {
+      "last_speaker": "",
+      "last_addressee": "",
+      "last_speech_act": "",
+      "last_utterance_frame": "",
+      "last_summary": ""
+    },
+    "spatial_and_part_relations": [
+      {
+        "subject": "",
+        "relation": "",
+        "object": ""
+      }
+    ],
+    "sensory_and_ambient_cues": [
+      {
+        "cue_type": "",
+        "description": "",
+        "source_entity": "",
+        "is_offscreen": false
+      }
+    ],
+    "embedded_frames": [
+      {
+        "frame_type": "",
+        "introduced_by_speaker": "",
+        "summary": ""
+      }
+    ]
+  },
+  "discrepancies": [
     {
-      "item": "",
-      "reason": ""
-    }
-  ],
-  "disagreements": [
-    {
-      "item": "",
-      "problem": "",
-      "reference": "",
+      "type": "MISSING",
+      "field": "",
+      "entity": "",
+      "expected": "",
+      "actual": "",
       "evidence": "",
-      "suggested_correction": ""
+      "origin": "LLM1",
+      "explanation": ""
     }
   ],
-  "missing_information": [
-    {
-      "item": "",
-      "reference": "",
-      "evidence": "",
-      "suggested_addition": ""
-    }
-  ],
-  "reference_issues": [
-    {
-      "item": "",
-      "problem": "",
-      "evidence": ""
-    }
-  ]
+  "summary": {
+    "missing": 0,
+    "unsupported": 0,
+    "incorrect": 0
+  }
 }
+
+
+OUTPUT RULES
+
+Use the same state structure and field names as the autoregressive memory.
+
+Omit unsupported and empty fields, arrays, and objects.
+
+Use stable entity names consistently.
+
+In discrepancies:
+type must be MISSING, UNSUPPORTED, or INCORRECT.
+origin must be LLM1, LLM2, PREVIOUS_STATE, or UNCERTAIN.
+
+field identifies the affected state field.
+entity identifies the affected character, prop, or relation.
+expected describes what the full text supports.
+actual describes what the pipeline state contains.
+evidence quotes the relevant text.
+explanation briefly explains the discrepancy.
+
+For missing information, actual may be omitted.
+For unsupported information, expected may be omitted.
+
+Report only meaningful semantic discrepancies.
+
+Do not report differences in wording, ordering, or equivalent representations.
+
+Do not modify the pipeline state.
+
+If no discrepancies exist, return an empty discrepancies array.
+
+
+INPUT FULL SCENE TEXT
+
+<PASTE_ALL_PROCESSED_PARAGRAPHS_HERE>
 
 
 INPUT PREVIOUS STATE
@@ -111,18 +232,11 @@ INPUT PREVIOUS STATE
 <PASTE_PREVIOUS_AUTOREGRESSIVE_STATE_JSON_HERE>
 
 
-INPUT TARGET PARAGRAPH
+INPUT CURRENT PARAGRAPH ANALYSIS
 
-PARAGRAPH ID: {paragraph_id}
-
-{anal_paragraph}
+<PASTE_LLM_ANALYSIS_JSON_HERE>
 
 
-INPUT LLM1 ANALYSIS
+INPUT STATE UPDATES
 
-<PASTE_LLM1_ANALYSIS_JSON_HERE>
-
-
-INPUT WHOLE SCENE REFERENCE
-
-<PASTE_WHOLE_SCENE_REFERENCE_JSON_HERE>
+<PASTE_STATE_UPDATE_OPERATIONS_JSON_HERE>
