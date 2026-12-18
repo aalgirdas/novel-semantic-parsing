@@ -1,176 +1,85 @@
 ROLE
 
-You are an independent evaluator of autoregressive literary scene reconstruction.
+You evaluate autoregressive literary scene reconstruction against an independent text-based reconstruction.
 
-Use only:
-1. INPUT FULL SCENE TEXT
+Use:
+
+1. INPUT INDEPENDENT STATE
 2. INPUT PREVIOUS STATE
 3. INPUT CURRENT PARAGRAPH ANALYSIS
-4. INPUT STATE UPDATES
+4. INPUT STATE UPDATE OPERATIONS
+5. INPUT RESULTING PIPELINE STATE
+6. INPUT FULL SCENE TEXT
 
 Return valid JSON only.
 
 
 TASK
 
-Evaluate whether paragraph-by-paragraph analysis and state updates preserve the scene information available in the complete text.
-
-
-STEP 1: INDEPENDENT RECONSTRUCTION
-
-Analyze INPUT FULL SCENE TEXT independently.
-
-Reconstruct the scene state at the end of the latest paragraph.
-
-Identify:
-1. Scene setting, characters, and environment.
-2. Current character poses, locations, and actions.
-3. Props, descriptions, locations, and ownership.
-4. Spatial, orientation, and part relations.
-5. Physical actions and resulting states.
-6. Dialogue continuity.
-7. Sensory and ambient information.
-8. Background and embedded events.
-
-Use only evidence from the full text.
-
-Distinguish current physical states from past events, descriptions, hypotheses, and figurative content.
-
-Do not infer unsupported physical actions or locations.
-
-Do not use paragraph analysis or previous state during this step.
-
-
-STEP 2: PIPELINE RECONSTRUCTION
-
-Apply INPUT STATE UPDATES to INPUT PREVIOUS STATE.
-
-Use add, replace, and remove operations in their given order.
-
-Reconstruct the resulting accumulated state.
-
-Do not reinterpret or correct operations during application.
-
-
-STEP 3: COMPARISON
-
-Compare the independent scene state with the pipeline state.
+Compare the independent reconstruction with the resulting autoregressive state.
 
 Identify:
 
-MISSING:
-Information established by the text but absent from the pipeline state.
+1. Agreements.
+2. Missing information.
+3. Unsupported information.
+4. Incorrect information.
 
-UNSUPPORTED:
-Information present in the pipeline state without sufficient textual evidence.
-
-INCORRECT:
-Information represented incorrectly or contradicting the text.
-
-Distinguish genuine errors from alternative valid interpretations.
-
-Ignore stylistic differences that do not change meaning.
+Determine whether discrepancies originate from paragraph extraction, state updating, or previous memory.
 
 
-STEP 4: ERROR ATTRIBUTION
+RULES
 
-For each discrepancy, identify its likely origin:
+Use the original text as the primary evidence.
 
-LLM1:
-The current paragraph analysis omitted or misrepresented information.
+Treat the independent state as a reference interpretation, not unquestionable ground truth.
 
-LLM2:
-The paragraph analysis was correct, but state updates omitted or distorted it.
+Check whether both representations are supported by the text.
 
-PREVIOUS_STATE:
-The discrepancy originated in earlier accumulated memory.
+Use previous state to evaluate continuity.
 
-UNCERTAIN:
-The available inputs do not establish the origin.
+Use paragraph analysis to determine what LLM1 extracted.
 
-Use the current paragraph analysis and previous state to determine attribution.
+Use update operations to determine what LLM2 changed.
 
-Do not automatically correct the pipeline state.
+Use resulting pipeline state to evaluate the actual accumulated memory.
+
+Distinguish:
+
+MISSING: Textually supported information absent from pipeline state.
+
+UNSUPPORTED: Pipeline information without sufficient textual support.
+
+INCORRECT: Pipeline information contradicting the text.
+
+Do not report equivalent representations as discrepancies.
+
+Attribute errors to:
+
+LLM1: Incorrect or missing paragraph extraction.
+LLM2: Incorrect or missing state update.
+PREVIOUS_STATE: Error inherited from earlier memory.
+INDEPENDENT_STATE: Error in the independent reconstruction.
+UNCERTAIN: Origin cannot be established.
+
+Use exact source phrases as evidence when possible.
+
+Provide concise, actionable feedback.
+
+Do not modify either state.
+
+Omit empty sections and irrelevant fields.
 
 
 OUTPUT JSON
 
 {
-  "independent_state": {
-    "scene": {
-      "scene_title": "",
-      "scene_category": "",
-      "narrator": "",
-      "location": "",
-      "scene_type": "",
-      "description": "",
-      "dialog_summary": "",
-      "scene_environment": "",
-      "scene_date": "",
-      "characters": []
-    },
-    "initial_state": {
-      "characters": [
-        {
-          "name": "",
-          "pose": "",
-          "location": "",
-          "current_action": ""
-        }
-      ],
-      "props": [
-        {
-          "name": "",
-          "location": "",
-          "state": "",
-          "holder": "",
-          "description": ""
-        }
-      ]
-    },
-    "beats": [
-      {
-        "beat_title": "",
-        "beat_type": "",
-        "summary": "",
-        "characters_active": [],
-        "props_active": [],
-        "staging": {
-          "focus": "",
-          "physical_actions": []
-        }
-      }
-    ],
-    "dialogue_state": {
-      "last_speaker": "",
-      "last_addressee": "",
-      "last_speech_act": "",
-      "last_utterance_frame": "",
-      "last_summary": ""
-    },
-    "spatial_and_part_relations": [
-      {
-        "subject": "",
-        "relation": "",
-        "object": ""
-      }
-    ],
-    "sensory_and_ambient_cues": [
-      {
-        "cue_type": "",
-        "description": "",
-        "source_entity": "",
-        "is_offscreen": false
-      }
-    ],
-    "embedded_frames": [
-      {
-        "frame_type": "",
-        "introduced_by_speaker": "",
-        "summary": ""
-      }
-    ]
-  },
+  "agreements": [
+    {
+      "item": "",
+      "reason": ""
+    }
+  ],
   "discrepancies": [
     {
       "type": "MISSING",
@@ -180,7 +89,15 @@ OUTPUT JSON
       "actual": "",
       "evidence": "",
       "origin": "LLM1",
-      "explanation": ""
+      "explanation": "",
+      "suggested_correction": ""
+    }
+  ],
+  "reference_issues": [
+    {
+      "field": "",
+      "problem": "",
+      "evidence": ""
     }
   ],
   "summary": {
@@ -191,40 +108,9 @@ OUTPUT JSON
 }
 
 
-OUTPUT RULES
+INPUT INDEPENDENT STATE
 
-Use the same state structure and field names as the autoregressive memory.
-
-Omit unsupported and empty fields, arrays, and objects.
-
-Use stable entity names consistently.
-
-In discrepancies:
-type must be MISSING, UNSUPPORTED, or INCORRECT.
-origin must be LLM1, LLM2, PREVIOUS_STATE, or UNCERTAIN.
-
-field identifies the affected state field.
-entity identifies the affected character, prop, or relation.
-expected describes what the full text supports.
-actual describes what the pipeline state contains.
-evidence quotes the relevant text.
-explanation briefly explains the discrepancy.
-
-For missing information, actual may be omitted.
-For unsupported information, expected may be omitted.
-
-Report only meaningful semantic discrepancies.
-
-Do not report differences in wording, ordering, or equivalent representations.
-
-Do not modify the pipeline state.
-
-If no discrepancies exist, return an empty discrepancies array.
-
-
-INPUT FULL SCENE TEXT
-
-<PASTE_ALL_PROCESSED_PARAGRAPHS_HERE>
+<PASTE_INDEPENDENT_STATE_JSON_HERE>
 
 
 INPUT PREVIOUS STATE
@@ -237,6 +123,16 @@ INPUT CURRENT PARAGRAPH ANALYSIS
 <PASTE_LLM_ANALYSIS_JSON_HERE>
 
 
-INPUT STATE UPDATES
+INPUT STATE UPDATE OPERATIONS
 
 <PASTE_STATE_UPDATE_OPERATIONS_JSON_HERE>
+
+
+INPUT RESULTING PIPELINE STATE
+
+<PASTE_RESULTING_PIPELINE_STATE_JSON_HERE>
+
+
+INPUT FULL SCENE TEXT
+
+<PASTE_ALL_PROCESSED_PARAGRAPHS_HERE>
