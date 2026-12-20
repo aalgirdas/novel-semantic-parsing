@@ -108,7 +108,12 @@ Omit empty fields and unused sections.
   "dialog_summary": "",
   "scene_environment": "",
   "scene_date": "",
-  "characters": [],
+  "characters": [
+      {
+        "name": "",
+        "aliases": []
+      }
+    ],
 
   "initial_state": {
     "characters": [
