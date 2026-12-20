@@ -79,6 +79,15 @@ If no changes are needed, return an empty operations array.
 
 When adding a new state object, include only fields supported by the current paragraph analysis. Do not initialize unspecified fields with empty strings, arrays, objects, or inferred default values.
 
+SCENE CLASSIFICATION
+scene_category describes narrative reality:
+REALITY = events in the active narrative world.
+STORY = events in a substantial embedded narrative.
+
+scene_type describes physical setting:
+INT = interior location.
+EXT = exterior location.
+
 
 OUTPUT JSON
 
