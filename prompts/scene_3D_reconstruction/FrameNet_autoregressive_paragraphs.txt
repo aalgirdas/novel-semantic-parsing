@@ -265,6 +265,16 @@ scene_category: ["REALITY", "STORY"]
 
 scene_type: ["INT", "EXT"]
 
+SCENE CLASSIFICATION
+scene_category describes narrative reality:
+REALITY = events in the active narrative world.
+STORY = events in a substantial embedded narrative.
+
+scene_type describes physical setting:
+INT = interior location.
+EXT = exterior location.
+
+
 beat_type: ["setup", "entrance", "movement", "object_attention", "object_interaction", "reaction", "reveal", "exit"]
 
 speech_act: ["statement", "question", "answer", "command_or_request", "invitation", "greeting", "exclamation", "reading_aloud", "aside", "other"]
