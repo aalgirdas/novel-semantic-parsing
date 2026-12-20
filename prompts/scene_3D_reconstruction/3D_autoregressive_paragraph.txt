@@ -45,7 +45,14 @@ Use canonical entity names when resolvable from the text.
 
 Omit unsupported and empty fields, arrays, and objects.
 
-Do not invent unsupported facts.
+SCENE CLASSIFICATION
+scene_category describes narrative reality:
+REALITY = events in the active narrative world.
+STORY = events in a substantial embedded narrative.
+
+scene_type describes physical setting:
+INT = interior location.
+EXT = exterior location.
 
 
 OUTPUT JSON
