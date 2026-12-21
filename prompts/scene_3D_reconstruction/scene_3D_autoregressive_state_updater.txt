@@ -33,8 +33,10 @@ path: JSON path to the target
 value: New value, omitted for remove
 
 Use JSON Pointer paths.
-
-For arrays of objects, identify existing items by their stable name or other identifying fields, not by their position.
+For arrays, use numeric JSON Pointer indices to identify
+existing items.
+Use entity names and aliases to determine the correct
+array element before generating the operation.
 
 Return operations in execution order.
 
@@ -63,7 +65,12 @@ Keep spatial and part relations consistent with entity states.
 
 Update scene descriptions and dialogue summaries only when new information requires it.
 
-Maintain the current beat and its relevant action focus.
+Maintain the chronological sequence of beats.
+Add a new beat only when the current analysis establishes
+a new stageable event or dramatic interaction.
+When a paragraph reveals additional information about
+an existing state, update that state instead of creating
+a new beat.
 
 Preserve dialogue continuity, including speaker, addressee, and topic.
 
@@ -191,7 +198,9 @@ STATE STRUCTURE
       "introduced_by_speaker": "",
       "summary": ""
     }
-  ]
+  ],
+  "character_abstract_state": [],
+  "abstract_instances": []
 }
 
 
