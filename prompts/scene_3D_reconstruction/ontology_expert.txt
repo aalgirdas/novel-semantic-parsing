@@ -38,26 +38,31 @@ EVALUATION RULES
 
 Use the original literary text as the primary semantic evidence.
 
-Distinguish between:
+Evaluate each predicate at three independent levels:
 
-PREDICATE_ERROR
-Incorrect predicate identification or grammatical interpretation.
+1. Predicate identification:
+   Is the predicate correctly identified in the text?
 
-WSD_ERROR
-Incorrect WordNet sense selection.
+2. WordNet WSD:
+   Does the selected synset represent the predicate's
+   meaning in context?
 
-FRAME_MAPPING_ERROR
-Incorrect mapping between a WordNet synset and FrameNet frame.
+3. FrameNet mapping:
+   Does the selected frame adequately represent the
+   predicate's meaning in context?
 
-FRAME_COVERAGE_GAP
-Existing FrameNet resources do not adequately represent
-the intended semantic distinction.
+Each level may independently be CORRECT, INCORRECT,
+or UNCERTAIN.
 
-CORRECT
-The existing classification adequately represents the text.
+A predicate may have both a WSD error and a FrameNet
+mapping error.
 
-UNCERTAIN
-The available evidence is insufficient for a reliable decision.
+Do not assume that an incorrect WordNet synset necessarily
+implies an incorrect FrameNet frame.
+
+Do not assume that the LLM interpretation is correct.
+
+
 
 
 ONTOLOGY DEVELOPMENT
@@ -114,7 +119,9 @@ OUTPUT JSON
       "head_word_id": 0,
       "current_synset": "",
       "current_frame": "",
-      "evaluation": "",
+      "predicate_evaluation": "",
+      "wsd_evaluation": "",
+      "frame_evaluation": "",
       "recommended_synset": "",
       "recommended_frame": "",
       "explanation": "",
@@ -132,6 +139,8 @@ OUTPUT JSON
     }
   ]
 }
+
+
 
 
 INPUT SELECTED TEXT
